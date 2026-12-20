@@ -19,6 +19,29 @@ if (!existsSync(upload_path)){
     mkdirSync(upload_path, { recursive: true });
 }
 
+async function isUserInChannel(
+  channelUsername: string,
+  userId: number
+): Promise<boolean> {
+  try {
+    const member = await iceberg.api.getChatMember(channelUsername, userId);
+    const status = member.status;
+    
+    if (status === "creator" || status === "administrator" || status === "member") {
+      return true;
+    }
+    
+    if (status === "restricted") {
+      return "is_member" in member ? member.is_member : false;
+    }
+
+    return false;
+  } catch (error) {
+    console.error("خطا در بررسی عضویت:", error);
+    return false;
+  }
+}
+
 function attachPatterns(text: string){
   const patterns = {
     // links: text.match(/https?:\/\/[^\s]+/g),
@@ -71,6 +94,26 @@ fastify.post("/webhook", async (req, res) => {
         if (update.message){
             if (update.message.text){
                 if (update.message.text.startsWith("/start")){
+                    const is_ = await isUserInChannel("@beSpaceX", update.message.from.id);
+                    if (!is_){
+                        await iceberg.api.sendMessage(
+                            update.message.chat.id,
+                            createFont("🖌️ | please join channel first"),
+                            {
+                                reply_parameters: {
+                                    message_id: update.message.message_id
+                                },
+                                reply_markup: {
+                                    inline_keyboard: [
+                                        [
+                                            { text: "SpaceX", url: "https://t.me/beSpaceX" }
+                                        ]
+                                    ]
+                                }
+                            }
+                        );
+                        return;
+                    }
                     await iceberg.api.sendMessage(
                         update.message.chat.id,
                         createFont("🔊 | Falcon is active to extract everything you want\n\n🔸 | reply استخراج or `extract` on a text document to see\n\n🐳 | ") + `<a href="https://t.me/beSpaceX">${createFont("SpaceX")}</a>`,
@@ -83,6 +126,27 @@ fastify.post("/webhook", async (req, res) => {
                     );
                     return;
                 } else if (["extract", "استخراج"].includes(update.message.text)){
+                    const is_ = await isUserInChannel("@beSpaceX", update.message.from.id);
+                    if (!is_){
+                        await iceberg.api.sendMessage(
+                            update.message.chat.id,
+                            createFont("🖌️ | please join channel first"),
+                            {
+                                reply_parameters: {
+                                    message_id: update.message.message_id
+                                },
+                                reply_markup: {
+                                    inline_keyboard: [
+                                        [
+                                            { text: "SpaceX", url: "https://t.me/beSpaceX" }
+                                        ]
+                                    ]
+                                }
+                            }
+                        );
+                        return;
+                    }
+
                     if (!update.message.reply_to_message){
                         await iceberg.api.sendMessage(
                             update.message.chat.id,
@@ -355,6 +419,27 @@ fastify.post("/webhook", async (req, res) => {
                         });
                     }
                 } else if (update.message.text.startsWith("/stats")){
+                    const is_ = await isUserInChannel("@beSpaceX", update.message.from.id);
+                    if (!is_){
+                        await iceberg.api.sendMessage(
+                            update.message.chat.id,
+                            createFont("🖌️ | please join channel first"),
+                            {
+                                reply_parameters: {
+                                    message_id: update.message.message_id
+                                },
+                                reply_markup: {
+                                    inline_keyboard: [
+                                        [
+                                            { text: "SpaceX", url: "https://t.me/beSpaceX" }
+                                        ]
+                                    ]
+                                }
+                            }
+                        );
+                        return;
+                    }
+
                     const file_stat = await stat(countManager.counterStorageABSPath);
                     const file_last_modified_ms = file_stat.mtimeMs;
                     const last_modified_in = Date.now() - file_last_modified_ms;
