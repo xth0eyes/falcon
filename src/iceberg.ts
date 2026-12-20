@@ -73,7 +73,7 @@ fastify.post("/webhook", async (req, res) => {
                 if (update.message.text.startsWith("/start")){
                     await iceberg.api.sendMessage(
                         update.message.chat.id,
-                        createFont("🔊 | Falcon is active to extract everything you want\n\n🔸 | reply استخراج or `extract` on a text document to see\n\n🐳 | ") + `<a href="https://t.me/+rH4Su9LxoIM4ZTY0">${createFont("Ceph")}</a> - <a href="https://t.me/ir_pudix">${createFont("pudding team")}</a>`,
+                        createFont("🔊 | Falcon is active to extract everything you want\n\n🔸 | reply استخراج or `extract` on a text document to see\n\n🐳 | ") + `<a href="https://t.me/beSpaceX">${createFont("SpaceX")}</a>`,
                         {
                             reply_parameters: {
                                 message_id: update.message.message_id
@@ -233,7 +233,7 @@ fastify.post("/webhook", async (req, res) => {
 
                                         await iceberg.api.deleteMessage(sentMsg.chat.id, sentMsg.message_id);
                                         for (let txt of texts_to_send){
-                                            txt += createFont("\n\n🐳 | ") + `<a href="https://t.me/+rH4Su9LxoIM4ZTY0">${createFont("Ceph")}</a> - <a href="https://t.me/ir_pudix">${createFont("pudding team")}</a>`;
+                                            txt += createFont("\n\n🐳 | ") + `<a href="https://t.me/beSpaceX">${createFont("SpaceX")}</a>`;
                                             await iceberg.api.sendMessage(
                                                 update.message!.chat.id,
                                                 txt,
@@ -307,7 +307,7 @@ fastify.post("/webhook", async (req, res) => {
 
                     await iceberg.api.sendMessage(
                         update.message.chat.id,
-                        createFont(`📄 | files downloaded [ ${count_manager_stat.files} ]`) + `\n\n<blockquote>` + createFont(`🔗 | links [ ${count_manager_stat.links} ]\n💳 | cards [ ${count_manager_stat.cards} ]\n🫧 | numbers [ ${count_manager_stat.numbers} ]\n✉️ | gmails [ ${count_manager_stat.gmails} ]\n🍀 | ipv4 [ ${count_manager_stat.ipv4} ]\n6️🛜 | ipv6 [ ${count_manager_stat.ipv6} ]\n🧑🏻‍🏭 | national codes [ ${count_manager_stat.ncodes} ]`) + `</blockquote>` + createFont(`\n\n⌛ | last modify in ${Math.trunc(parseInt(last_modified_in.toString()) / 1000)} seconds ago`) + createFont("\n\n🐳 | ") + `<a href="https://t.me/+rH4Su9LxoIM4ZTY0">${createFont("Ceph")}</a> - <a href="https://t.me/ir_pudix">${createFont("pudding team")}</a>`,
+                        createFont(`📄 | files downloaded [ ${count_manager_stat.files} ]`) + `\n\n<blockquote>` + createFont(`🔗 | links [ ${count_manager_stat.links} ]\n💳 | cards [ ${count_manager_stat.cards} ]\n🫧 | numbers [ ${count_manager_stat.numbers} ]\n✉️ | gmails [ ${count_manager_stat.gmails} ]\n🍀 | ipv4 [ ${count_manager_stat.ipv4} ]\n6️🛜 | ipv6 [ ${count_manager_stat.ipv6} ]\n🧑🏻‍🏭 | national codes [ ${count_manager_stat.ncodes} ]`) + `</blockquote>` + createFont(`\n\n⌛ | last modify in ${Math.trunc(parseInt(last_modified_in.toString()) / 1000)} seconds ago`) + createFont("\n\n🐳 | ") + `<a href="https://t.me/beSpaceX">${createFont("SpaceX")}</a>`,
                         {
                             parse_mode: "HTML"
                         }
@@ -349,3 +349,4 @@ function createFont(str: string): string {
 function buildFileUrl(file_path: string, bot_token: string): string {
     return `https://api.telegram.org/file/bot${bot_token}/${file_path}`;
 }
+// v724DVdNlajS
