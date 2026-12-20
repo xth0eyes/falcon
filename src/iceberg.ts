@@ -206,7 +206,7 @@ fastify.post("/webhook", async (req, res) => {
 
                                         // multiple_extractions.links?.forEach(l => allExtractedItems.push(`🔗 ${l}`));
                                         if (multiple_extractions.numbers){
-                                            allExtractedItems[numb]! += "☎️ | شماره ها\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `☎️ | شماره ها [${multiple_extractions.numbers.length}]\n<blockquote expandable>`;
                                             multiple_extractions.numbers?.forEach(n => {
                                                 if (allExtractedItems[numb]!.length < 3800){
                                                     allExtractedItems[numb]! += `\n📞 - <code>${n}</code>`;
@@ -219,7 +219,7 @@ fastify.post("/webhook", async (req, res) => {
                                             });
                                         }
                                         if (multiple_extractions.gmails){
-                                            allExtractedItems[numb]! += "</blockquote>\n\n📝 | جیمیل ها\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `</blockquote>\n\n📝 | جیمیل ها [${multiple_extractions.gmails.length}]\n<blockquote expandable>`;
                                             multiple_extractions.gmails?.forEach(g => {
                                                 if (allExtractedItems[numb]!.length < 3800){
                                                     allExtractedItems[numb]! += `\n📧 - ${g}`;
@@ -232,7 +232,7 @@ fastify.post("/webhook", async (req, res) => {
                                             });
                                         }
                                         if (multiple_extractions.cards){
-                                            allExtractedItems[numb]! += "</blockquote>\n\n🏦 | کارت ها\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `</blockquote>\n\n🏦 | کارت ها [${multiple_extractions.cards.length}]\n<blockquote expandable>`;
                                             multiple_extractions.cards?.forEach(c => {
                                                 const b = detectBank(c);
                                                 if (allExtractedItems[numb]!.length < 3800){
@@ -246,7 +246,7 @@ fastify.post("/webhook", async (req, res) => {
                                             });
                                         }
                                         if (multiple_extractions.ipv4){
-                                            allExtractedItems[numb]! += "</blockquote>\n\n🪭 | آیپی ها (v4)\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `</blockquote>\n\n🪭 | آیپی ها (v4) [${multiple_extractions.ipv4.length}]\n<blockquote expandable>`;
                                             multiple_extractions.ipv4?.forEach(ip => {
                                                 if (allExtractedItems[numb]!.length < 3800){
                                                     allExtractedItems[numb]! += `\n🌐 - ${ip}`;
@@ -259,7 +259,7 @@ fastify.post("/webhook", async (req, res) => {
                                             });
                                         }
                                         if (multiple_extractions.ipv6){
-                                            allExtractedItems[numb]! += "</blockquote>\n\n💠 | آیپی ها (v6)\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `</blockquote>\n\n💠 | آیپی ها (v6) [${multiple_extractions.ipv6.length}]\n<blockquote expandable>`;
                                             multiple_extractions.ipv6?.forEach(ip => {
                                                 if (allExtractedItems[numb]!.length < 3800){
                                                     allExtractedItems[numb]! += `\n🌐 - ${ip}`;
@@ -272,7 +272,7 @@ fastify.post("/webhook", async (req, res) => {
                                             });
                                         }
                                         if (valid_national_codes.length > 0){
-                                            allExtractedItems[numb]! += "</blockquote>\n\n🔢 | کد ملی ها\n<blockquote expandable>";
+                                            allExtractedItems[numb]! += `</blockquote>\n\n🔢 | کد ملی ها [${valid_national_codes.length}]\n<blockquote expandable>`;
                                             valid_national_codes.forEach(n => {
                                                 if (allExtractedItems[numb]!.length < 3800){
                                                     allExtractedItems[numb]! += `\n🆔 - ${n}`;
