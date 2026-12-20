@@ -205,75 +205,86 @@ fastify.post("/webhook", async (req, res) => {
                                         let numb = 0;
 
                                         // multiple_extractions.links?.forEach(l => allExtractedItems.push(`🔗 ${l}`));
-                                        allExtractedItems.push("☎️ | شماره ها\n<blockquote expandable>");
-                                        multiple_extractions.numbers?.forEach(n => {
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `📞 - <code>${n}</code>`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `📞 - <code>${n}</code>`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>\n\n📝 | جیمیل ها\n<blockquote expandable>");
-                                        multiple_extractions.gmails?.forEach(g => {
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `📧 - ${g}`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `📧 - ${g}`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>\n\n🏦 | کارت ها\n<blockquote expandable>");
-                                        multiple_extractions.cards?.forEach(c => {
-                                            const b = detectBank(c);
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `💳 - <code>${c}</code> | ${b}`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `💳 - <code>${c}</code> | ${b}`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>\n\n🪭 | آیپی ها (v4)\n<blockquote expandable>");
-                                        multiple_extractions.ipv4?.forEach(ip => {
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>\n\n💠 | آیپی ها (v6)\n<blockquote expandable>");
-                                        multiple_extractions.ipv6?.forEach(ip => {
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>\n\n🔢 | کد ملی ها\n<blockquote expandable>");
-                                        valid_national_codes.forEach(n => {
-                                            allExtractedItems.push(``)
-                                            if (allExtractedItems[numb]!.length < 3800){
-                                                allExtractedItems[numb]! += `🆔 - ${n}`;
-                                            } else {
-                                                allExtractedItems[numb]! += `</blockquote>`;
-                                                numb++;
-                                                allExtractedItems.push("<blockquote expandable>");
-                                                allExtractedItems[numb]! += `🆔 - ${n}`;
-                                            }
-                                        });
-                                        allExtractedItems.push("</blockquote>");
+                                        if (multiple_extractions.numbers){
+                                            allExtractedItems[numb]! += "☎️ | شماره ها\n<blockquote expandable>";
+                                            multiple_extractions.numbers?.forEach(n => {
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n📞 - <code>${n}</code>`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n📞 - <code>${n}</code>`;
+                                                }
+                                            });
+                                        }
+                                        if (multiple_extractions.gmails){
+                                            allExtractedItems[numb]! += "</blockquote>\n\n📝 | جیمیل ها\n<blockquote expandable>";
+                                            multiple_extractions.gmails?.forEach(g => {
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n📧 - ${g}`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n📧 - ${g}`;
+                                                }
+                                            });
+                                        }
+                                        if (multiple_extractions.cards){
+                                            allExtractedItems[numb]! += "</blockquote>\n\n🏦 | کارت ها\n<blockquote expandable>";
+                                            multiple_extractions.cards?.forEach(c => {
+                                                const b = detectBank(c);
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n\n💳 - <code>${c}</code> | ${b}`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n\n💳 - <code>${c}</code> | ${b}`;
+                                                }
+                                            });
+                                        }
+                                        if (multiple_extractions.ipv4){
+                                            allExtractedItems[numb]! += "</blockquote>\n\n🪭 | آیپی ها (v4)\n<blockquote expandable>";
+                                            multiple_extractions.ipv4?.forEach(ip => {
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n🌐 - ${ip}`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n🌐 - ${ip}`;
+                                                }
+                                            });
+                                        }
+                                        if (multiple_extractions.ipv6){
+                                            allExtractedItems[numb]! += "</blockquote>\n\n💠 | آیپی ها (v6)\n<blockquote expandable>";
+                                            multiple_extractions.ipv6?.forEach(ip => {
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n🌐 - ${ip}`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n🌐 - ${ip}`;
+                                                }
+                                            });
+                                        }
+                                        if (valid_national_codes.length > 0){
+                                            allExtractedItems[numb]! += "</blockquote>\n\n🔢 | کد ملی ها\n<blockquote expandable>";
+                                            valid_national_codes.forEach(n => {
+                                                if (allExtractedItems[numb]!.length < 3800){
+                                                    allExtractedItems[numb]! += `\n🆔 - ${n}`;
+                                                } else {
+                                                    allExtractedItems[numb]! += `</blockquote>`;
+                                                    numb++;
+                                                    allExtractedItems.push("<blockquote expandable>");
+                                                    allExtractedItems[numb]! += `\n🆔 - ${n}`;
+                                                }
+                                            });
+                                        }
+                                        if (!allExtractedItems[allExtractedItems.length - 1]?.endsWith("</blockquote>")) allExtractedItems[numb]! += "</blockquote>";
 
                                         await iceberg.api.deleteMessage(sentMsg.chat.id, sentMsg.message_id);
                                         for (let txt of allExtractedItems){
