@@ -1,9 +1,9 @@
-const ICEBERG_TOKEN: string = "";
+const ICEBERG_TOKEN: string = "8960129839:AAFI8bGgpYIbiQIMz4iLdwNqRlclyKYtzd0";
 
 import { Bot } from "grammy";
 import { Update } from "@grammyjs/types";
 import { fastify as fast } from "fastify";
-import { CountManager } from "./counter";
+import { CountManager, detectBank } from "./counter";
 import { randomUUID } from "crypto";
 import { existsSync, mkdirSync, createWriteStream } from "fs";
 import { unlink, readFile, stat } from "fs/promises";
@@ -21,7 +21,7 @@ if (!existsSync(upload_path)){
 
 function attachPatterns(text: string){
   const patterns = {
-    links: text.match(/https?:\/\/[^\s]+/g),
+    // links: text.match(/https?:\/\/[^\s]+/g),
     numbers: text.match(/(?<!\d)(?:\+?98|0)9\d{9,12}(?!\d)/g),
     gmails: text.match(/[a-zA-Z0-9._%+-]+@gmail\.com/g),
     cards: text.match(/\b\d{16}\b/g),
@@ -163,9 +163,9 @@ fastify.post("/webhook", async (req, res) => {
                                         const multiple_extractions = attachPatterns(file_contents);
                                         let valid_national_codes = extractValidNationalCodes(file_contents);
 
-                                        if (multiple_extractions.links){
-                                            (multiple_extractions.links as any) = [...new Set(multiple_extractions.links)];
-                                        }
+                                        // if (multiple_extractions.links){
+                                        //     (multiple_extractions.links as any) = [...new Set(multiple_extractions.links)];
+                                        // }
 
                                         if (multiple_extractions.numbers){
                                             (multiple_extractions.numbers as any) = [...new Set(multiple_extractions.numbers)];
@@ -193,7 +193,7 @@ fastify.post("/webhook", async (req, res) => {
                                             valid_national_codes = [...new Set(valid_national_codes)];
                                         }
 
-                                        await countManager.countLink(multiple_extractions.links?.length ?? 0);
+                                        // await countManager.countLink(multiple_extractions.links?.length ?? 0);
                                         await countManager.countNumber(multiple_extractions.numbers?.length ?? 0);
                                         await countManager.countGmail(multiple_extractions.gmails?.length ?? 0);
                                         await countManager.countCard(multiple_extractions.cards?.length ?? 0);
@@ -201,38 +201,82 @@ fastify.post("/webhook", async (req, res) => {
                                         await countManager.countIPV6(multiple_extractions.ipv6?.length ?? 0);
                                         await countManager.countNationalCode(valid_national_codes.length);
 
-                                        let allExtractedItems: string[] = [];
-
-                                        multiple_extractions.links?.forEach(l => allExtractedItems.push(`🔗 ${l}`));
-                                        multiple_extractions.numbers?.forEach(n => allExtractedItems.push(`📞 ${n}`));
-                                        multiple_extractions.gmails?.forEach(g => allExtractedItems.push(`📧 ${g}`));
-                                        multiple_extractions.cards?.forEach(c => allExtractedItems.push(`💳 ${c}`));
-                                        multiple_extractions.ipv4?.forEach(ip => allExtractedItems.push(`🌐 IPv4: ${ip}`));
-                                        multiple_extractions.ipv6?.forEach(ip => allExtractedItems.push(`🌐 IPv6: ${ip}`));
-                                        valid_national_codes.forEach(n => allExtractedItems.push(`🆔 ${n}`));
-
-                                        const chunked = chunkList(allExtractedItems);
-                                        let texts_to_send: string[] = [createFont(`🚀 detail of extracted objects\n\nTotal items: ${allExtractedItems.length}\n`)];
-                                        texts_to_send[0] += "<blockquote expandable>";
+                                        let allExtractedItems: string[] = [createFont(`🚀 detail of extracted objects\n\n`)];
                                         let numb = 0;
 
-                                        for (const chunk of chunked) {
-                                            if (texts_to_send[numb]!.length < 3500) {
-                                                texts_to_send[numb]! += chunk.map(item => `\n• ${item}`).join("");
+                                        // multiple_extractions.links?.forEach(l => allExtractedItems.push(`🔗 ${l}`));
+                                        allExtractedItems.push("☎️ | شماره ها\n<blockquote expandable>");
+                                        multiple_extractions.numbers?.forEach(n => {
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `📞 - <code>${n}</code>`;
                                             } else {
-                                                texts_to_send[numb]! += "</blockquote>";
-                                                numb += 1;
-                                                texts_to_send.push("<blockquote expandable>");
-                                                texts_to_send[numb]! += chunk.map(item => `\n• ${item}`).join("");
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `📞 - <code>${n}</code>`;
                                             }
-                                        }
-
-                                        if (texts_to_send[texts_to_send.length - 1]?.length !== 0) {
-                                            texts_to_send[texts_to_send.length - 1] += "</blockquote>";
-                                        }
+                                        });
+                                        allExtractedItems.push("</blockquote>\n\n📝 | جیمیل ها\n<blockquote expandable>");
+                                        multiple_extractions.gmails?.forEach(g => {
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `📧 - ${g}`;
+                                            } else {
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `📧 - ${g}`;
+                                            }
+                                        });
+                                        allExtractedItems.push("</blockquote>\n\n🏦 | کارت ها\n<blockquote expandable>");
+                                        multiple_extractions.cards?.forEach(c => {
+                                            const b = detectBank(c);
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `💳 - <code>${c}</code> | ${b}`;
+                                            } else {
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `💳 - <code>${c}</code> | ${b}`;
+                                            }
+                                        });
+                                        allExtractedItems.push("</blockquote>\n\n🪭 | آیپی ها (v4)\n<blockquote expandable>");
+                                        multiple_extractions.ipv4?.forEach(ip => {
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
+                                            } else {
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
+                                            }
+                                        });
+                                        allExtractedItems.push("</blockquote>\n\n💠 | آیپی ها (v6)\n<blockquote expandable>");
+                                        multiple_extractions.ipv6?.forEach(ip => {
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
+                                            } else {
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `🌐 - ${ip}`;
+                                            }
+                                        });
+                                        allExtractedItems.push("</blockquote>\n\n🔢 | کد ملی ها\n<blockquote expandable>");
+                                        valid_national_codes.forEach(n => {
+                                            allExtractedItems.push(``)
+                                            if (allExtractedItems[numb]!.length < 3800){
+                                                allExtractedItems[numb]! += `🆔 - ${n}`;
+                                            } else {
+                                                allExtractedItems[numb]! += `</blockquote>`;
+                                                numb++;
+                                                allExtractedItems.push("<blockquote expandable>");
+                                                allExtractedItems[numb]! += `🆔 - ${n}`;
+                                            }
+                                        });
+                                        allExtractedItems.push("</blockquote>");
 
                                         await iceberg.api.deleteMessage(sentMsg.chat.id, sentMsg.message_id);
-                                        for (let txt of texts_to_send){
+                                        for (let txt of allExtractedItems){
                                             txt += createFont("\n\n🐳 | ") + `<a href="https://t.me/beSpaceX">${createFont("SpaceX")}</a>`;
                                             await iceberg.api.sendMessage(
                                                 update.message!.chat.id,
